@@ -7,8 +7,12 @@ import com.example.LearningSpringBootApi.dto.EmployeeSummaryResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Slice;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PostAuthorize;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -87,6 +91,7 @@ public class HelloController {
     }
 
     @DeleteMapping("/employee/{id}")
+    // Method-level authorization requires ADMIN even if the request also passes URL authorization.
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<String> deleteEmployee(@PathVariable  int id)
     {
@@ -205,6 +210,32 @@ public class HelloController {
         return "Username: " + authentication.getName()
                 + " | Authorities: " + authentication.getAuthorities();
     }
+
+
+    @GetMapping("/me")
+    public String currentUser() {
+
+        String username = SecurityContextHolder
+                .getContext()
+                .getAuthentication()
+                .getName();
+
+        return "Hello " + username;
+    }
+
+    @GetMapping("/me2")
+    public String currentUser(
+            @AuthenticationPrincipal UserDetails user) {
+
+        return "Hello " + user.getUsername() + " " +user.getAuthorities();
+    }
+
+    @GetMapping("/employeeBydID")
+    public ResponseEntity<EmployeeResponse> findEmpDAO(@RequestParam int id)
+    {
+        return  helloService.findEmployeeBuId(id);
+    }
+
 //    @GetMapping("/transaction-test")
 //    public String testTransaction() {
 //

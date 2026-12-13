@@ -19,7 +19,7 @@ public class JwtService {
     private long expiration;
 
 
-
+    // Build the signing key from the configured secret used to sign and verify JWTs.
     private SecretKey getSigningKey() {
         return Keys.hmacShaKeyFor(
                 secret.getBytes(StandardCharsets.UTF_8)
@@ -27,6 +27,7 @@ public class JwtService {
     }
 
 
+    // Create a signed token containing the username and configured expiration time.
     public String generateToken(String username) {
 
         return Jwts.builder()
@@ -39,6 +40,7 @@ public class JwtService {
 
 
 
+    // Verify the signature and claims, then return the token's subject (username).
     public String extractUsername(String token) {
 
         return Jwts.parser()

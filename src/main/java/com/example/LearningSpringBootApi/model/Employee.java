@@ -6,7 +6,13 @@ package com.example.LearningSpringBootApi.model;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 
-
+@NamedEntityGraph(
+        name = "Employee-Entity-Graph",
+        attributeNodes = {
+              @NamedAttributeNode("name"),
+              @NamedAttributeNode("department")
+        }
+)
 @Entity
 public class Employee {
 

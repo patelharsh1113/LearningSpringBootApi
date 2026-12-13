@@ -3,6 +3,9 @@ package com.example.LearningSpringBootApi.services;
 import java.util.List;
 import java.util.function.Supplier;
 
+import com.example.LearningSpringBootApi.dao.EmployeeDao;
+import jakarta.persistence.EntityGraph;
+import jakarta.persistence.EntityManager;
 import org.hibernate.boot.model.naming.IllegalIdentifierException;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
@@ -27,10 +30,12 @@ public class HelloService {
     private EmployeeRepository employeeRepository;
     private DepartmentRepository departmentRepository;
 
-    public HelloService(EmployeeRepository employeeRepository, DepartmentRepository departmentRepository) {
+
+    public HelloService(EmployeeRepository employeeRepository, DepartmentRepository departmentRepository ) {
         this.employeeRepository = employeeRepository;
         this.departmentRepository = departmentRepository;
     }
+
 
 
 
@@ -298,6 +303,20 @@ public class HelloService {
         }
 
         return ResponseEntity.status(HttpStatus.OK).body(employeeSummaryResponseList);
+    }
+
+
+    public ResponseEntity<EmployeeResponse> findEmployeeBuId(int id)
+    {
+
+           Employee emp =   employeeRepository.findByIdd(id);
+           if(emp != null)
+           {
+               EmployeeResponse employeeResponseEntity = this.toEmployeeResponse(emp);
+               return ResponseEntity.status(HttpStatus.OK).body(employeeResponseEntity);
+
+           }
+           return ResponseEntity.status(HttpStatus.OK).body(null);
     }
 
     ///////////////////////////////////////////////////////////////////******UTILITY METHODS******//////////////////////////////////////////////////////////////////////////

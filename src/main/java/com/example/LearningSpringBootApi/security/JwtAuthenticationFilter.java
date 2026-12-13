@@ -34,6 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             FilterChain filterChain)
             throws ServletException, IOException {
 
+        // Requests without a bearer token continue through the chain and are authorized by SecurityConfig.
         String authHeader = request.getHeader("Authorization");
         System.out.println("authHeader: " + authHeader);
 
@@ -42,6 +43,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
         String token = authHeader.substring(7);
+        // Parsing verifies the token signature and expiration before its username is trusted.
         String username = jwtService.extractUsername(token);
         System.out.println("username: " + username);
         UserDetails userDetails = userDetailsService.loadUserByUsername(username);
@@ -50,6 +52,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         System.out.println("SecurityContextHolder.getContext().getAuthentication(): " + SecurityContextHolder.getContext().getAuthentication());
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
 
+            // Store the authenticated user and their roles so authorization rules can use them.
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
                             userDetails,

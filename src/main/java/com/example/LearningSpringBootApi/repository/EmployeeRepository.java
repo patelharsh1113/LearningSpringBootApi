@@ -10,7 +10,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
-
+import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 import java.util.Optional;
@@ -95,5 +95,17 @@ public interface EmployeeRepository extends JpaRepository<Employee, Integer> {
 """
     )
     Slice<EmployeeSummaryResponse> findEmployeeSummary2(Pageable pageable);
+
+
+
+    @EntityGraph(value = "Employee-Entity-Graph", type = EntityGraph.EntityGraphType.FETCH)
+    @Query(
+            """
+    select e
+    from Employee e
+    where e.id = :id
+"""
+    )
+    Employee findByIdd(@Param("id") int id);
 
 }

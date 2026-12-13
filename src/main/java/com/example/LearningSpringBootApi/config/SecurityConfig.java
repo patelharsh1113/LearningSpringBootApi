@@ -20,11 +20,12 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+// Enables method-level authorization annotations such as @PreAuthorize.
 @EnableMethodSecurity
 public class SecurityConfig {
 
 
-
+    // Demo accounts are stored in memory; replace this with a persistent user store for production.
     @Bean
     public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
 
@@ -43,6 +44,7 @@ public class SecurityConfig {
         return new InMemoryUserDetailsManager(normalUser, adminUser);
     }
 
+    // Hashes configured passwords before they are stored or compared.
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -55,19 +57,28 @@ public class SecurityConfig {
             JwtAuthenticationFilter jwtAuthenticationFilter) throws Exception {
 
         http
+                // CSRF protection is disabled because this API uses stateless credentials, not browser cookies.
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
+                        // Public endpoint.
                         .requestMatchers("/hello").permitAll()
+                        // Requires a valid authenticated user.
                         .requestMatchers("/debug/auth").authenticated()
+                        // Authentication endpoints must be accessible before sign-in.
                         .requestMatchers("/auth/**").permitAll()
+                        // Only users with the ADMIN role can access admin endpoints.
                         .requestMatchers("/admin/**").hasRole("ADMIN")
+                        // Protect every route not explicitly permitted above.
                         .anyRequest().authenticated()
                 )
+                // Allows username/password authentication in addition to the JWT login flow.
                 .httpBasic(Customizer.withDefaults())
+                // Inspect JWTs before Spring Security's username/password authentication.
                 .addFilterBefore(
                         jwtAuthenticationFilter,
                         UsernamePasswordAuthenticationFilter.class
                 )
+                // Clients must send credentials or a bearer token with each request; no login session is stored.
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
                 );
@@ -75,6 +86,7 @@ public class SecurityConfig {
         return http.build();
     }
 
+    // Exposes Spring Security's configured authentication manager for authentication services.
     @Bean
     public AuthenticationManager authenticationManager(
             AuthenticationConfiguration configuration) throws Exception {

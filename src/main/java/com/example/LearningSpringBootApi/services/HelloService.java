@@ -1,6 +1,7 @@
 package com.example.LearningSpringBootApi.services;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 import com.example.LearningSpringBootApi.dao.EmployeeDao;
@@ -23,6 +24,8 @@ import com.example.LearningSpringBootApi.model.Department;
 import com.example.LearningSpringBootApi.model.Employee;
 import com.example.LearningSpringBootApi.repository.DepartmentRepository;
 import com.example.LearningSpringBootApi.repository.EmployeeRepository;
+
+import javax.swing.text.html.Option;
 
 @Service
 public class HelloService {
@@ -309,10 +312,10 @@ public class HelloService {
     public ResponseEntity<EmployeeResponse> findEmployeeBuId(int id)
     {
 
-           Employee emp =   employeeRepository.findByIdd(id);
-           if(emp != null)
+           Optional<Employee> emp =   employeeRepository.findByIdd(id);
+           if(emp.isPresent())
            {
-               EmployeeResponse employeeResponseEntity = this.toEmployeeResponse(emp);
+               EmployeeResponse employeeResponseEntity = this.toEmployeeResponse(emp.get());
                return ResponseEntity.status(HttpStatus.OK).body(employeeResponseEntity);
 
            }
